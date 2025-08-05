@@ -1,0 +1,52 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: kwasm-node-annotator
+  namespace: monitoring
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kwasm-node-annotator
+rules:
+  - apiGroups: [""]
+    resources: ["nodes"]
+    verbs: ["get", "list", "patch"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kwasm-node-annotator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kwasm-node-annotator
+subjects:
+  - kind: ServiceAccount
+    name: kwasm-node-annotator
+    namespace: monitoring
+
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: annotate-kwasm-nodes
+  namespace: monitoring
+spec:
+  template:
+    spec:
+      serviceAccountName: kwasm-node-annotator
+      containers:
+        - name: annotate
+          image: bitnami/kubectl:latest
+          command:
+            - /bin/sh
+            - -c
+            - |
+              kubectl annotate node -l xdr.svc/pool=monitoring kwasm.sh/kwasm-node=true --overwrite
+          env:
+            - name: KUBECONFIG
+              value: /opt/bitnami/kubectl/.kube/config
+      restartPolicy: OnFailure

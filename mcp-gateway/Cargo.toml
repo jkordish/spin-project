@@ -1,0 +1,30 @@
+[package]
+name = "mcp-gateway"
+authors = ["Joseph Kordish <joe@unicornclouds.com>"]
+description = ""
+version = "0.0.1"
+rust-version = "1.85.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+anyhow = "1"
+spin-sdk = "4"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["fmt"] }
+futures = "0.3"
+hex = "0.4"
+sha2 = "0.10"
+url = "2"
+wasi = "0.7"
+
+[workspace]
+
+[profile.release]
+lto = true
+strip = "debuginfo"
+
+[profile.release.package."*"]
+strip = "debuginfo"

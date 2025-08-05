@@ -1,0 +1,72 @@
+spin_manifest_version = 2
+
+[application]
+name = "mcp-gateway"
+version = "0.0.1"
+authors = ["Joseph Kordish <joe@unicornclouds.com>"]
+description = "Event-driven WASM frontend for EKS MCP API Server."
+
+[[trigger.http]]
+route = "/mcp"
+component = "gateway"
+
+[[trigger.http]]
+route = "/alerts"
+component = "alerts"
+
+[component.gateway]
+source = "mcp-gateway/target/wasm32-wasip1/release/mcp_gateway.wasm"
+allowed_outbound_hosts = [
+    "http://tempo.monitoring.svc.cluster.local:4318",
+    "http://*.monitoring.svc.cluster.local:*",
+    "http://self",
+    "http://[::]:80"
+]
+
+[component.gateway.environment]
+SPIN_HTTP_LISTEN_ADDR = "[::]:80"
+AWS_REGION = "us-west-2"
+
+[component.gateway.build]
+command = "cargo build --target wasm32-wasip1 --release"
+workdir = "mcp-gateway"
+watch = ["src/**/*.rs", "Cargo.toml"]
+
+[component.gateway.variables]
+spin_http_listen_addr = "[::]:80"
+
+[component.alerts]
+source = "mcp-alerts/target/wasm32-wasip1/release/mcp_alerts.wasm"
+allowed_outbound_hosts = [
+   "http://tempo.monitoring.svc.cluster.local:4318",
+   "http://*.monitoring.svc.cluster.local:*",
+   "http://self",
+   "http://[::]:80"
+]
+
+[component.alerts.build]
+command = "cargo build --target wasm32-wasip1 --release"
+workdir = "mcp-alerts"
+watch = ["src/**/*.rs", "Cargo.toml"]
+
+[component.alerts.environment]
+SPIN_HTTP_LISTEN_ADDR = "[::]:80"
+AWS_REGION = "us-west-2"
+
+# [[trigger.http]]
+# route = "/agent"
+# component = "agent"
+# [component.agent]
+# source = "agent/target/wasm32-wasip1/release/mcp_agent.wasm"
+# allowed_outbound_hosts = [
+#     "http://mcp-gateway.monitoring.svc.cluster.local",
+#     "http://mcp-alert.monitoring.svc.cluster.local",
+#     "http://tempo.monitoring.svc.cluster.local:4318",
+#     "http://[::1]:8080"
+#     ]
+# environment = { SPIN_HTTP_LISTEN_ADDR = "[::]:80" }
+
+# [component.agent.build]
+# command = "cargo build --target wasm32-wasip1 --release"
+# workdir = "mcp-agent"
+# watch = ["src/**/*.rs", "Cargo.toml"]

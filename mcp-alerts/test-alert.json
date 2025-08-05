@@ -1,0 +1,42 @@
+{
+    "version": "4",
+    "groupKey": "12345:cluster=dev;job=node",
+    "status": "firing",
+    "receiver": "test-receiver",
+    "groupLabels": {
+        "cluster": "dev",
+        "job": "node"
+    },
+    "commonLabels": {
+        "alertname": "HighCPU",
+        "cluster": "dev",
+        "instance": "myhost01",
+        "job": "node",
+        "severity": "critical"
+    },
+    "commonAnnotations": {
+        "summary": "High CPU usage detected on node myhost01",
+        "description": "CPU usage is above 90% for 5m"
+    },
+    "externalURL": "http://alertmanager:9093",
+    "alerts": [
+        {
+            "status": "firing",
+            "labels": {
+                "alertname": "HighCPU",
+                "cluster": "dev",
+                "instance": "myhost01",
+                "job": "node",
+                "severity": "critical"
+            },
+            "annotations": {
+                "summary": "High CPU usage detected on node myhost01",
+                "description": "CPU usage is above 90% for 5m"
+            },
+            "startsAt": "2024-07-18T20:00:00Z",
+            "endsAt": "2024-07-18T20:10:00Z",
+            "generatorURL": "http://prometheus:9090/graph?g0.expr=...",
+            "fingerprint": "abcde12345"
+        }
+    ]
+}
